@@ -1,236 +1,294 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciador de Passeio de Escuna / Lancha</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passeio de Escuna · 12/12 · Rateio</title>
+<style>
+:root{--bg:#eef6f8;--card:#fff;--ink:#0f2a38;--muted:#5b7280;--line:#d8e6ea;--sea:#0b6e8f;--deep:#083b52;--sun:#f4a52a;--coral:#d9541e;--ok:#1f7a4d;--soft:#e3f1f5;--warn:#fff3dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(160deg,var(--deep),var(--sea));color:#fff;padding:26px 16px 46px;text-align:center;position:relative}
+header h1{margin:0;font-size:clamp(24px,7vw,38px);letter-spacing:-.5px}
+header p{margin:6px 0 0;opacity:.9}
+header svg{position:absolute;bottom:-1px;left:0;width:100%;height:26px;fill:var(--bg)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 12px;justify-content:center;border-bottom:1px solid var(--line)}
+nav button{flex:1;max-width:150px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:9px 4px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+nav button.on{background:var(--deep);border-color:var(--deep);color:#fff}
+main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:18px}
+h3{margin:14px 0 6px;font-size:15px}
+.muted{color:var(--muted);font-size:13px}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.val{border-radius:14px;padding:12px;background:var(--soft)}
+.val b{display:block;font-size:24px;color:var(--deep)}
+.val span{font-size:12.5px;color:var(--muted)}
+.alert{background:var(--warn);border-left:4px solid var(--sun);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--sea);font-weight:600}
+.tag.porco{background:#fde7e0;color:var(--coral)}.tag.cerveja{background:#fdf0d2;color:#8a5a00}
+details.fam{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
+details.fam summary{display:flex;justify-content:space-between;gap:8px;padding:12px;cursor:pointer;font-weight:700}
+details.fam .in{padding:0 12px 12px}
+.pago summary{opacity:.6}
+button.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--ok);color:#fff;font:700 14.5px system-ui,sans-serif;cursor:pointer}
+button.btn.alt{background:var(--deep)}
+button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff;min-width:0}
+.item{display:grid;grid-template-columns:1fr 100px;gap:6px;border-bottom:1px solid var(--line);padding:10px 0}
+.item select{width:100%}
+.pess{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+.pess label{font-size:12px;display:flex;gap:3px;align-items:center}
+ul{margin:6px 0;padding-left:20px}
+figure{margin:12px 0}figure img{display:block;width:100%;max-width:360px;margin:6px auto 0;border:1px solid var(--line);border-radius:12px}
+section[hidden]{display:none}
+textarea{width:100%;height:220px;margin-top:8px}
+</style>
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans min-h-screen pb-16">
-    <!-- Header -->
-    <header class="bg-sky-700 shadow-lg py-6 px-4 mb-8 text-center border-b border-sky-600">
-        <div class="max-w-4xl mx-auto">
-            <h1 class="text-3xl font-black tracking-wide text-white uppercase flex items-center justify-center gap-3">
-                <i class="fa-solid fa-anchor text-sky-300"></i> Passeio de Escuna / Lancha
-            </h1>
-            <p class="text-sky-100 mt-2 text-sm md:text-base font-medium">
-                📅 Data: Sábado, 12/12/2026 | 💰 Desconto especial: <span class="bg-emerald-600 px-2 py-0.5 rounded text-white font-bold">R$ 300,00</span>
-            </p>
-        </div>
-    </header>
+<body>
+<header>
+  <h1>⚓ Passeio de Escuna</h1>
+  <p>Sábado, 12/12/2026 · Praia das Neves &amp; Prainha · Saída da Ribeira às 08h</p>
+  <svg viewBox="0 0 1200 30" preserveAspectRatio="none"><path d="M0 15Q150 0 300 15T600 15T900 15T1200 15V30H0Z"/></svg>
+</header>
+<nav id="nav">
+  <button data-t="rateio" class="on">💰 Rateio</button>
+  <button data-t="compras">🛒 Compras</button>
+  <button data-t="info">🚤 Passeio</button>
+  <button data-t="org">🔧 Editar</button>
+</nav>
+<main>
+<section id="t-rateio">
+  <div id="alertas"></div>
+  <div class="card"><h2>Quanto cada adulto paga</h2><div class="vals" id="perfis"></div>
+    <p class="muted">Crianças não entram no rateio de comida e bebida. Quem não come porco não paga porco. A cerveja é dividida só entre quem entrou nela.</p></div>
+  <div class="card"><h2>🚤 Barco: quem já quitou</h2><p class="muted">Marque quem pagou as duas parcelas. Criança não paga comida, mas é passageira e entra no barco.</p><div id="barcoPagos"></div></div>
+  <div class="card"><h2>Por família</h2><div id="familias"></div></div>
+  <div class="card"><h2>Pagamento</h2><p>Pix (celular): <b>71 991047114</b></p>
+    <div class="row"><button class="btn" id="copiar">Copiar resumo para o WhatsApp</button><button class="btn ghost" id="copiarPix">Copiar chave Pix</button></div>
+    <p class="muted" id="toast"></p><textarea id="saida" hidden readonly></textarea></div>
+</section>
 
-    <main class="max-w-4xl mx-auto px-4 space-y-8">
-        <!-- Dashboard / Status da Tripulação -->
-        <section class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
-            <h2 class="text-xl font-bold text-sky-400 mb-4 flex items-center gap-2">
-                <i class="fa-solid fa-users"></i> Status da Tripulação (Meta: 20 Pessoas)
-            </h2>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                <div class="bg-slate-700/60 p-4 rounded-xl text-center border border-slate-600">
-                    <span class="block text-slate-400 text-xs uppercase font-semibold">Total Confirmado</span>
-                    <span id="total-people" class="text-3xl font-extrabold text-white">0</span>
-                    <span class="text-xs text-slate-400"> / 20 vagas</span>
-                </div>
-                <div class="bg-slate-700/60 p-4 rounded-xl text-center border border-slate-600">
-                    <span class="block text-slate-400 text-xs uppercase font-semibold">Vagas Faltantes</span>
-                    <span id="remaining-slots" class="text-3xl font-extrabold text-amber-400">20</span>
-                </div>
-                <div class="bg-slate-700/60 p-4 rounded-xl text-center border border-slate-600">
-                    <span class="block text-slate-400 text-xs uppercase font-semibold">Valor por Pessoa</span>
-                    <span id="price-per-person" class="text-2xl font-extrabold text-emerald-400">R$ 75,00</span>
-                    <span id="sinal-person" class="block text-xs text-slate-300 mt-1">Sinal (50%): R$ 37,50</span>
-                </div>
-            </div>
+<section id="t-compras" hidden>
+  <div class="card"><h2>Já comprado</h2><div id="notas"></div></div>
+  <div class="card"><h2>🧾 Comprovantes</h2><p class="muted">Toque na imagem para ampliar.</p>
+    <figure><figcaption><b>Nota fiscal das carnes e pão de alho · R$ 459,50</b></figcaption><a href="comprovantes/nota-carnes.jpg" target="_blank" rel="noopener"><img src="comprovantes/nota-carnes.jpg" alt="Nota fiscal das carnes e pão de alho · R$ 459,50" loading="lazy"></a></figure>
+    <figure><figcaption><b>Pix do camarão (2 kg) · R$ 80,00</b></figcaption><a href="comprovantes/pix-camarao.jpg" target="_blank" rel="noopener"><img src="comprovantes/pix-camarao.jpg" alt="Pix do camarão (2 kg) · R$ 80,00" loading="lazy"></a></figure>
+    <figure><figcaption><b>Heineken, preço do fardo · R$ 85,91 × 2 = R$ 171,82</b></figcaption><a href="comprovantes/cerveja-preco.jpg" target="_blank" rel="noopener"><img src="comprovantes/cerveja-preco.jpg" alt="Heineken, preço do fardo · R$ 85,91 × 2 = R$ 171,82" loading="lazy"></a></figure></div>
+  <div class="card"><h2>Falta providenciar</h2>
+    <table>
+      <tr><td>💧 Água mineral</td><td class="n">≈ 28 garrafas de 1,5 L</td></tr>
+      <tr><td>🫧 Água com gás</td><td class="n">≈ 11 de 500 ml</td></tr>
+      <tr><td>🥤 Refrigerante</td><td class="n">≈ 8 de 2 L</td></tr>
+      <tr><td>🍺 Cerveja 0%</td><td class="n">pelo menos 6</td></tr>
+      <tr><td>🧃 Sucos de frutas</td><td class="n">por conta da casa de Paulo</td></tr>
+    </table>
+    <p class="muted">Quantidades estimadas para 22 pessoas a bordo (20 + 2 da tripulação). Quem comprar, avise o valor para entrar no rateio.</p></div>
+  <div class="card"><h2>Cada um leva o seu</h2><ul>
+    <li>Ricardo e esposa: cerveja low carb</li><li>Rodrigo e esposa: vinho</li>
+    <li>Carvão: cortesia 🎁</li></ul></div>
+  <div class="card"><h2>🤝 Ajuda no transporte</h2><p>Quem sair de Plataforma e tiver carro, ajude a levar as bebidas e as carnes.</p></div>
+</section>
 
-            <!-- Progress Bar -->
-            <div class="w-full bg-slate-700 h-4 rounded-full overflow-hidden mb-2">
-                <div id="progress-bar" class="bg-gradient-to-r from-sky-500 to-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <p id="status-message" class="text-xs text-slate-400 text-right">Faltam pessoas de bem para fechar o grupo! (rsrs)</p>
-        </section>
+<section id="t-info" hidden>
+  <div class="card"><h2>Embarque</h2><ul>
+    <li>Comandante Daniel sai da <b>Ribeira às 08h</b>, com o gelo.</li>
+    <li>Na Ribeira: Ricardo, Edilane, Cássia e a mãe.</li>
+    <li>Vai sair da Ribeira? Avise para o nome ir ao comandante.</li></ul></div>
+  <div class="card"><h2>Barco</h2><p id="barcoTxt"></p></div>
+  <div class="card"><h2>Cardápio 🍖</h2><p>Picanha, cupim, costela de boi, costela suína, linguiças, camarão, pão de alho e sucos de frutas.</p></div>
+</section>
 
-        <!-- Inscrições encerradas -->
-        <section class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-amber-500/40">
-            <h2 class="text-xl font-bold text-amber-400 mb-2 flex items-center gap-2">
-                <i class="fa-solid fa-lock"></i> Inscrições encerradas
-            </h2>
-            <p class="text-sm text-slate-300">As 20 vagas foram preenchidas. Não é mais possível adicionar novas pessoas.</p>
-        </section>
+<section id="t-org" hidden>
+  <div class="alert">As mudanças aparecem na hora para você. Para valer para o grupo todo, toque em <b>Salvar para todos</b> e informe o PIN.</div>
+  <div class="card"><h2>🔁 Trocar passageiro ou presentear vaga</h2>
+    <div class="row" style="flex-direction:column">
+      <label>Quem sai<br><select id="tSai" style="width:100%"></select></label>
+      <label>Quem entra<br><input id="tNome" placeholder="Nome (vazio = vaga fica em aberto)" maxlength="40" style="width:100%"></label>
+      <label>Quem paga a vaga<br><select id="tPaga" style="width:100%"><option value="mesma">A mesma família (vaga de presente)</option><option value="nova">Quem entra (assume a vaga)</option></select></label>
+      <div><label><input type="checkbox" id="tKid"> criança</label> &nbsp; <label><input type="checkbox" id="tPorco" checked> come porco</label> &nbsp; <label><input type="checkbox" id="tCerv"> cerveja</label></div>
+      <button class="btn alt" id="trocar">Confirmar troca</button>
+    </div>
+    <p class="muted">A marcação de barco quitado fica com a vaga. Se quem entra for pagar uma vaga já quitada, o reembolso é entre os dois.</p>
+    <div id="trocas" class="muted"></div></div>
+  <div class="card"><h2>Barco</h2><div class="row">
+    <label>Valor <input type="number" id="barco" step="0.01" style="width:110px"></label>
+    <label>Desconto <input type="number" id="desc" step="0.01" style="width:100px"></label></div>
+    <p><label><input type="checkbox" id="kidsBarco"> Crianças pagam o barco</label></p>
+    <label>Quantidade de crianças <input type="number" id="kids" min="0" style="width:70px"></label></div>
+  <div class="card"><h2>Despesas</h2><div id="edItens"></div><p><button class="btn ghost" id="addItem">+ Adicionar despesa</button></p></div>
+  <div class="card"><h2>Pessoas</h2><p class="muted">Toque no nome para corrigir. Marque quem é criança.</p><div id="edPessoas"></div></div>
+  <div class="card"><div class="row"><input type="password" id="pin" placeholder="PIN do organizador" autocomplete="off">
+    <button class="btn alt" id="salvar">Salvar para todos</button><button class="btn ghost" id="restaurar">Descartar meu rascunho</button></div><p class="muted" id="status"></p></div>
+</section>
+</main>
+<script>
+const P=(id,fam,nome,o={})=>({id,fam,nome,crianca:false,porco:true,cerveja:false,vaga:false,barcoPago:false,...o});
+const PADRAO={
+  barco:1800,desc:300,kids:4,kidsBarco:true,pagos:{},trocas:[],
+  pessoas:[
+    P(1,'Paulo','Paulo',{cerveja:true}),P(2,'Paulo','Cláudia'),P(3,'Paulo','Gabrielle'),P(4,'Paulo','Acompanhante de Paulo'),
+    P(5,'Cássia','Cássia',{cerveja:true}),P(6,'Cássia','Mãe de Cássia',{cerveja:true}),
+    P(7,'Neném','Neném',{cerveja:true}),
+    P(8,'Ricardo','Ricardo'),P(9,'Ricardo','Edilane'),
+    P(10,'Rodrigo','Rodrigo'),P(11,'Rodrigo','Esposa de Rodrigo'),P(12,'Rodrigo','Acompanhante de Rodrigo'),
+    P(13,'Beto','Beto',{porco:false}),P(14,'Beto','Esposa de Beto'),P(15,'Beto','Acompanhante de Beto'),
+    P(16,'Solange','Solange'),P(17,'Solange','Acompanhante 1 de Solange'),P(18,'Solange','Acompanhante 2 de Solange'),
+    P(19,'Vaguinho','Vaguinho'),P(20,'Loliane','Loliane')
+  ],
+  itens:[
+    ['Picanha 1,48 kg',187.95,'geral'],['Cupim 1,37 kg',56.16,'geral'],['Costela de boi (ripa) 1,545 kg',43.24,'geral'],['Pão de alho (3 pacotes)',50.97,'geral'],
+    ['Costela suína 1,39 kg',54.20,'porco'],['Linguiça de pernil',36.99,'porco'],['Linguiça com pimenta biquinho',29.99,'porco'],
+    ['Camarão 2 kg',80,'geral'],['Gelo (2 sacos de 50 kg)',50,'geral',''],['Cerveja Heineken 473 ml (2 fardos de 12)',171.82,'cerveja'],
+    ['Água mineral e com gás',0,'geral',''],['Refrigerantes',0,'geral',''],['Cerveja 0% (6 un)',0,'geral','']
+  ].map(([nome,valor,grupo,pagador='Paulo'])=>({nome,valor,grupo,pagador}))
+};
+const KEY='rateio-escuna-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const clone=o=>JSON.parse(JSON.stringify(o));
+const GRUPOS={geral:'todos',porco:'porco',cerveja:'cerveja'};
+let publicado=clone(PADRAO),S=clone(PADRAO);
 
-        <!-- Lista de Participantes e Acompanhantes -->
-        <section class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
-            <h2 class="text-xl font-bold text-sky-400 mb-2 flex items-center gap-2">
-                <i class="fa-solid fa-user-group"></i> Participantes e Acompanhantes
-            </h2>
-            <p class="text-sm text-slate-400 mb-6">Cada titular pode levar até 3 acompanhantes. Se alguém não puder ir, clique no botão de remover.</p>
+function calcular(){
+  const total={geral:0,porco:0,cerveja:0};
+  S.itens.forEach(i=>total[i.grupo]+=+i.valor||0);
+  const marcadas=S.pessoas.filter(p=>p.crianca).length;
+  const kids=Math.max(marcadas,S.kids);
+  const faltam=kids-marcadas;               // crianças ainda sem nome
+  const nVag=S.pessoas.filter(p=>p.vaga).length;
+  const nAd=S.pessoas.length-nVag-kids;
+  const adultos=S.pessoas.filter(p=>!p.crianca&&!p.vaga);
+  const nPorco=nAd-adultos.filter(p=>!p.porco).length;
+  const nCerv=adultos.filter(p=>p.cerveja).length;
+  const cota={geral:nAd>0?total.geral/nAd:0,porco:nPorco>0?total.porco/nPorco:0,cerveja:nCerv?total.cerveja/nCerv:0};
+  const nBarco=S.kidsBarco?S.pessoas.length:S.pessoas.length-kids;
+  const barco=nBarco>0?Math.max(S.barco-S.desc,0)/nBarco:0;
+  const comida=p=>p.crianca||p.vaga?0:cota.geral+(p.porco?cota.porco:0)+(p.cerveja?cota.cerveja:0);
+  const barcoDe=p=>p.crianca&&!S.kidsBarco?0:barco;
+  const fams=[...new Set([...S.pessoas.map(p=>p.fam),...S.itens.filter(i=>+i.valor&&i.pagador).map(i=>i.pagador)])].map(f=>{
+    const m=S.pessoas.filter(p=>p.fam===f);
+    const c=m.reduce((a,p)=>a+comida(p),0),b=m.reduce((a,p)=>a+barcoDe(p),0);
+    const adiantou=S.itens.filter(i=>i.pagador===f).reduce((a,i)=>a+(+i.valor||0),0);
+    const pago=m.reduce((a,p)=>a+(p.barcoPago?barcoDe(p):0),0);
+    return {f,m,comida:c,barco:b,pago,quitado:m.length>0&&m.every(p=>p.barcoPago),adiantou,saldo:c+b-pago-adiantou};
+  });
+  return {total,cota,barco,nAd,nPorco,nCerv,kids,faltam,fams,comida,barcoDe};
+}
 
-            <div id="participants-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Carregado via Neon Database -->
-            </div>
-        </section>
+function render(){
+  const r=calcular(),al=[];
+  const semCerveja=S.itens.some(i=>i.grupo==='cerveja'&&!(+i.valor));
+  if(semCerveja)al.push('🍺 <b>Falta o preço da Heineken.</b> A parte da cerveja ainda não está somada.');
+  if(r.faltam)al.push(`👶 <b>Falta marcar ${r.faltam} criança(s).</b> O valor por adulto já está certo; o total por família aparece depois da marcação.`);
+  if(S.itens.some(i=>!(+i.valor)&&i.grupo!=='cerveja'))al.push('💧 Água, refrigerante e cerveja 0% ainda sem valor: os totais vão subir um pouco.');
+  $('alertas').innerHTML=al.map(a=>`<div class="alert">${a}</div>`).join('');
 
-        <!-- Roteiros e Votação -->
-        <section class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
-            <h2 class="text-xl font-bold text-sky-400 mb-2 flex items-center gap-2">
-                <i class="fa-solid fa-map-location-dot"></i> Escolha de Roteiros & Votação
-            </h2>
-            <div id="destinations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                <!-- Roteiros -->
-            </div>
-        </section>
+  const g=r.cota.geral,p=r.cota.porco,c=r.cota.cerveja,mais=semCerveja?' + cerveja':'';
+  const perfis=[['Come de tudo',g+p,''],['Come de tudo + cerveja',g+p+c,mais]];
+  if(S.pessoas.some(x=>!x.porco&&!x.crianca))perfis.push(['Não come porco',g,'']);
+  $('perfis').innerHTML=perfis.map(([n,v,x])=>`<div class="val"><span>${n}</span><b>${brl(v)}</b><span>comida e bebida${x?' (falta somar a cerveja)':''}</span></div>`).join('')
+    +`<div class="val"><span>Barco, por pessoa</span><b>${brl(r.barco)}</b><span>cobrado à parte do churrasco</span></div>`;
 
-        <!-- Pagamento e Resumo -->
-        <section class="bg-gradient-to-br from-slate-800 to-sky-900/40 rounded-2xl p-6 shadow-xl border border-sky-800/50">
-            <h2 class="text-xl font-bold text-sky-300 mb-4 flex items-center gap-2">
-                <i class="fa-solid fa-wallet"></i> Informações de Pagamento
-            </h2>
-            <div class="space-y-3 text-slate-300 text-sm md:text-base">
-                <p>📅 <strong>Prazo do Sinal (50%):</strong> Até <span class="text-white font-bold underline">25/11/2026</span>.</p>
-                <p class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
-                    💳 <strong>Chave Pix (Celular):</strong> <code class="text-emerald-400 font-mono font-bold">71 991047114</code>
-                </p>
-            </div>
-            <div class="mt-6 pt-4 border-t border-slate-700 flex justify-end">
-                <button onclick="copyWhatsAppMessage()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition flex items-center gap-2">
-                    <i class="fa-brands fa-whatsapp text-xl"></i> Copiar Resumo para o WhatsApp
-                </button>
-            </div>
-        </section>
-    </main>
+  const comGente=r.fams.filter(x=>x.m.length),vQ=r.fams.reduce((a,x)=>a+x.pago,0),vT=r.fams.reduce((a,x)=>a+x.barco,0);
+  const nPass=S.pessoas.filter(p=>!p.vaga).length,nQ=S.pessoas.filter(p=>p.barcoPago&&!p.vaga).length;
+  $('barcoPagos').innerHTML=`<table>${comGente.map(x=>`<tr><td><label><input type="checkbox" data-barco="${esc(x.f)}" ${x.quitado?'checked':''}> ${esc(x.f)} <span class="muted">(${x.m.length} ${x.m.length>1?'vagas':'vaga'}${!x.quitado&&x.pago?', quitado em parte':''})</span></label></td><td class="n">${r.faltam&&!S.kidsBarco?'—':brl(x.barco)}</td></tr>`).join('')}
+    <tr><th>Quitado: ${nQ} de ${nPass} passageiros</th><th class="n">${brl(vQ)}</th></tr><tr><td>Falta receber</td><td class="n">${brl(vT-vQ)}</td></tr></table>`;
+  const abertas=[...document.querySelectorAll('details.fam[open]')].map(d=>d.dataset.f);
+  $('familias').innerHTML=r.faltam?'<p class="muted">Marque as crianças na aba Editar para liberar os totais por família.</p>':r.fams.map(x=>`
+    <details class="fam ${S.pagos[x.f]?'pago':''}" data-f="${esc(x.f)}" ${abertas.includes(x.f)?'open':''}>
+    <summary><span>${S.pagos[x.f]?'✅ ':''}${esc(x.f)} <span class="muted">(${x.m.length})</span></span><span>${x.saldo<-.005?'a receber '+brl(-x.saldo):brl(x.saldo)}</span></summary>
+    <div class="in"><table>${x.m.map(q=>`<tr><td>${esc(q.nome)} ${q.crianca?'<span class="tag">criança</span>':''}${!q.porco?'<span class="tag porco">sem porco</span>':''}${q.cerveja?'<span class="tag cerveja">cerveja</span>':''}</td><td class="n">${brl(r.comida(q)+(q.barcoPago?0:r.barcoDe(q)))}</td></tr>`).join('')}
+    <tr><td>Barco${x.quitado?' (quitado ✅)':''}</td><td class="n">${brl(x.barco-x.pago)}</td></tr><tr><td>Comida e bebida</td><td class="n">${brl(x.comida)}</td></tr>
+    ${x.adiantou?`<tr><td>Já adiantou em compras</td><td class="n">− ${brl(x.adiantou)}</td></tr>`:''}</table>
+    <p><label><input type="checkbox" data-pago="${esc(x.f)}" ${S.pagos[x.f]?'checked':''}> Churrasco acertado</label></p></div></details>`).join('')
+    +'<p class="muted">Sinal pago sozinho não é descontado: o barco só sai do total quando quitado.</p>';
 
-    <script>
-        const API_URL = 'https://passeiobarco26.vercel.app/api/passeio';
+  $('notas').innerHTML=`<table>${S.itens.filter(i=>+i.valor).map(i=>`<tr><td>${esc(i.nome)} <span class="tag ${i.grupo}">${GRUPOS[i.grupo]}</span></td><td class="n">${brl(+i.valor)}</td></tr>`).join('')}
+    <tr><th>Total</th><th class="n">${brl(r.total.geral+r.total.porco+r.total.cerveja)}</th></tr></table>
+    <p class="muted">Dividido por ${r.nAd} adultos; porco por ${r.nPorco}; cerveja por ${r.nCerv}.</p>`;
+  $('barcoTxt').innerHTML=`${brl(S.barco)} − desconto de ${brl(S.desc)} = <b>${brl(Math.max(S.barco-S.desc,0))}</b>, ou <b>${brl(r.barco)}</b> por pessoa.`;
+}
 
-        let participantsData = [];
-        const destinationsData = [
-            { name: "Praia das Neves & Prainha (Combo / Favorito)", price: 1800, votes: 0, highlight: true },
-            { name: "Loreto (Piscinas Naturais)", price: 2300, votes: 0, highlight: false },
-            { name: "Ilha dos Frades", price: 2300, votes: 0, highlight: false },
-            { name: "Ilha de Itaparica", price: 2500, votes: 0, highlight: false }
-        ];
-        let selectedDestinationIndex = 0;
+function renderEditor(){
+  $('tSai').innerHTML=S.pessoas.map((p,n)=>`<option value="${n}">${esc(p.vaga?'Vaga em aberto':p.nome)} (${esc(p.fam)})</option>`).join('');
+  $('trocas').innerHTML=S.trocas.map(t=>`<div>• ${esc(t)}</div>`).join('');
+  $('barco').value=S.barco;$('desc').value=S.desc;$('kids').value=S.kids;$('kidsBarco').checked=S.kidsBarco;
+  const fams=[...new Set(S.pessoas.map(p=>p.fam))];
+  const opt=(v,t,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`;
+  $('edItens').innerHTML=S.itens.map((i,n)=>`<div class="item" data-i="${n}">
+    <input data-k="nome" value="${esc(i.nome)}" aria-label="Despesa"><input data-k="valor" type="number" step="0.01" min="0" value="${i.valor||''}" placeholder="R$" aria-label="Valor">
+    <select data-k="grupo" aria-label="Quem divide">${opt('geral','Divide: todos',i.grupo)}${opt('porco','Divide: quem come porco',i.grupo)}${opt('cerveja','Divide: turma da cerveja',i.grupo)}</select>
+    <select data-k="pagador" aria-label="Quem pagou">${opt('','Pagou: a definir',i.pagador)}${fams.map(f=>opt(f,f,i.pagador)).join('')}</select></div>`).join('');
+  $('edPessoas').innerHTML=S.pessoas.map((p,n)=>`<div class="pess" data-p="${n}"><input data-k="nome" value="${esc(p.nome)}" aria-label="Nome">
+    <label><input type="checkbox" data-k="crianca" ${p.crianca?'checked':''}>criança</label>
+    <label><input type="checkbox" data-k="porco" ${p.porco?'checked':''}>porco</label>
+    <label><input type="checkbox" data-k="cerveja" ${p.cerveja?'checked':''}>cerveja</label></div>`).join('');
+}
 
-        async function fetchParticipants() {
-            try {
-                const response = await fetch(API_URL);
-                participantsData = await response.json();
-                renderApp();
-            } catch (error) {
-                console.error("Erro ao carregar dados do Neon:", error);
-            }
-        }
+function mudou(){try{localStorage.setItem(KEY,JSON.stringify({base:JSON.stringify(publicado),S}))}catch(e){}render();}
 
-        async function updateCompanions(id, companions) {
-            await fetch(API_URL, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, companions: parseInt(companions) })
-            });
-            fetchParticipants();
-        }
+$('t-org').addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.k,i=t.closest('[data-i]'),p=t.closest('[data-p]');
+  const v=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,+t.value||0):t.value;
+  if(i)S.itens[+i.dataset.i][k]=v;else if(p){const q=S.pessoas[+p.dataset.p];q[k]=v;if(k==='nome')q.vaga=false;}
+  else if(['barco','desc','kids','kidsBarco'].includes(t.id))S[t.id]=v;else return;
+  mudou();
+});
+$('trocar').onclick=()=>{
+  const p=S.pessoas[+$('tSai').value],nome=$('tNome').value.trim(),antes=p.vaga?'Vaga em aberto':p.nome,fam=p.fam;
+  if(!confirm(nome?`Trocar ${antes} por ${nome}?`:`Deixar a vaga de ${antes} em aberto?`))return;
+  const kid=!!nome&&$('tKid').checked;
+  S.kids=Math.max(0,S.kids+(kid?1:0)-(p.crianca?1:0));
+  Object.assign(p,{nome:nome||'Vaga em aberto',vaga:!nome,crianca:kid,porco:$('tPorco').checked,cerveja:!!nome&&$('tCerv').checked});
+  if(nome&&$('tPaga').value==='nova')p.fam=nome;
+  S.trocas.push(nome?`${antes} → ${nome} (paga: ${p.fam})`:`${antes} desistiu; vaga aberta (barco segue com ${fam})`);
+  $('tNome').value='';renderEditor();mudou();
+};
+$('addItem').onclick=()=>{S.itens.push({nome:'Nova despesa',valor:0,grupo:'geral',pagador:''});renderEditor();mudou();};
+$('barcoPagos').addEventListener('change',e=>{const f=e.target.dataset.barco;if(f){S.pessoas.filter(p=>p.fam===f).forEach(p=>p.barcoPago=e.target.checked);mudou();}});
+$('familias').addEventListener('change',e=>{const f=e.target.dataset.pago;if(f){S.pagos[f]=e.target.checked;mudou();}});
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);scrollTo(0,0);};
 
-        async function removeParticipant(id) {
-            if(confirm("Tem certeza que esta pessoa não poderá ir?")) {
-                await fetch(API_URL, {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id })
-                });
-                fetchParticipants();
-            }
-        }
+async function copiar(txt,msg){
+  try{await navigator.clipboard.writeText(txt);$('toast').textContent=msg;$('saida').hidden=true;}
+  catch(e){$('saida').value=txt;$('saida').hidden=false;$('saida').select();$('toast').textContent='Selecione e copie o texto abaixo.';}
+}
+$('copiarPix').onclick=()=>copiar('71991047114','Chave copiada ✓');
+$('copiar').onclick=()=>{
+  const r=calcular(),g=r.cota.geral,p=r.cota.porco,c=r.cota.cerveja;
+  let t=`🚤 *PASSEIO DE ESCUNA - 12/12* 🌊\n⏰ Saída da Ribeira às 08h\n\n💰 *Barco:* ${brl(r.barco)} por pessoa\n🥩 *Churrasco e bebidas, por adulto:* ${brl(g+p)}\n`;
+  if(S.pessoas.some(x=>!x.porco&&!x.crianca))t+=`🚫🐷 *Sem porco:* ${brl(g)}\n`;
+  t+=c?`🍺 *Quem entrou na cerveja:* + ${brl(c)}\n`:`🍺 Cerveja: valor a confirmar\n`;
+  t+=`👶 Crianças não pagam comida e bebida (pagam o barco)\n`;
+  const q=r.fams.filter(x=>x.quitado).map(x=>x.f);
+  if(q.length)t+=`⚓ *Barco quitado:* ${q.join(', ')}\n`;
+  if(!r.faltam){t+=`\n📋 *Por família (saldo a pagar):*\n`;r.fams.forEach(x=>t+=`${S.pagos[x.f]?'✅':'▫️'} ${x.f}: ${x.saldo<-.005?'a receber '+brl(-x.saldo):brl(x.saldo)}\n`);}
+  t+=`\n💳 *Pix:* 71 991047114\n🔗 ${location.origin}${location.pathname}\n_Parcial: pode mudar com as compras que faltam._`;
+  copiar(t,'Resumo copiado ✓');
+};
+$('salvar').onclick=async()=>{
+  $('status').textContent='Salvando…';
+  try{const res=await fetch('/api/rateio',{method:'PUT',headers:{'Content-Type':'application/json','x-pin':$('pin').value},body:JSON.stringify(S)});
+    if(!res.ok)throw new Error(res.status===401?'PIN incorreto (ou ainda não configurado na Vercel).':'Não foi possível salvar.');
+    publicado=clone(S);mudou();$('status').textContent='Salvo. Todo o grupo já vê estes valores ✓';
+  }catch(e){$('status').textContent=e.message;}
+};
+$('restaurar').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=clone(publicado);renderEditor();render();};
 
-        async function addParticipant() {
-            alert("Inscrições encerradas: as 20 vagas foram preenchidas.");
-        }
-
-        function renderApp() {
-            renderParticipants();
-            renderDestinations();
-            updateCalculations();
-        }
-
-        function renderParticipants() {
-            const container = document.getElementById("participants-grid");
-            container.innerHTML = "";
-
-            participantsData.forEach((p) => {
-                const card = document.createElement("div");
-                card.className = "bg-slate-700/40 p-4 rounded-xl border border-slate-600 flex flex-col sm:flex-row items-center justify-between gap-3";
-                card.innerHTML = `
-                    <div class="w-full sm:w-auto text-center sm:text-left">
-                        <span class="font-bold text-white text-base">${p.name}</span>
-                        <span class="block text-xs text-slate-400">Titular + Acompanhantes</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <select onchange="updateCompanions(${p.id}, this.value)" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-3 py-1.5 focus:outline-none focus:border-sky-500 font-medium">
-                            <option value="0" ${p.companions === 0 ? 'selected' : ''}>0 acomp</option>
-                            <option value="1" ${p.companions === 1 ? 'selected' : ''}>1 acomp</option>
-                            <option value="2" ${p.companions === 2 ? 'selected' : ''}>2 acomp</option>
-                            <option value="3" ${p.companions === 3 ? 'selected' : ''}>3 acomp</option>
-                        </select>
-                        <button onclick="removeParticipant(${p.id})" class="bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition" title="Não posso ir">
-                            <i class="fa-solid fa-user-xmark"></i> Não posso ir
-                        </button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function renderDestinations() {
-            const container = document.getElementById("destinations-grid");
-            container.innerHTML = "";
-            destinationsData.forEach((d, index) => {
-                const isSelected = selectedDestinationIndex === index;
-                const card = document.createElement("div");
-                card.className = `p-4 rounded-xl border transition flex flex-col justify-between ${d.highlight ? 'bg-sky-950/40 border-sky-500/80' : 'bg-slate-700/40 border-slate-600'} ${isSelected ? 'ring-2 ring-emerald-500' : ''}`;
-                card.innerHTML = `
-                    <div>
-                        <div class="flex justify-between mb-2">
-                            <span class="font-bold text-white text-sm">${d.name}</span>
-                            <span class="text-emerald-400 font-extrabold text-sm">R$ ${d.price.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
-                        </div>
-                        ${d.highlight ? '<span class="inline-block bg-sky-600/30 text-sky-300 text-[10px] px-2 py-0.5 rounded font-semibold mb-2">⭐ Preferência</span>' : ''}
-                    </div>
-                    <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-600/50">
-                        <span class="text-xs text-slate-300">Votos: <strong class="text-white">${d.votes}</strong></span>
-                        <button onclick="selectedDestinationIndex=${index}; renderDestinations(); updateCalculations();" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">Votar</button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function updateCalculations() {
-            let totalPeople = participantsData.reduce((acc, curr) => acc + 1 + curr.companions, 0);
-            let remaining = Math.max(20 - totalPeople, 0);
-
-            document.getElementById("total-people").innerText = totalPeople;
-            document.getElementById("remaining-slots").innerText = remaining;
-            document.getElementById("progress-bar").style.width = `${Math.min((totalPeople / 20) * 100, 100)}%`;
-
-            const currentDest = destinationsData[selectedDestinationIndex];
-            const finalTotal = Math.max(currentDest.price - 300, 0);
-            const pricePerPerson = finalTotal / 20;
-
-            document.getElementById("price-per-person").innerText = `R$ ${pricePerPerson.toFixed(2).replace('.', ',')}`;
-            document.getElementById("sinal-person").innerText = `Sinal (50%): R$ ${(pricePerPerson / 2).toFixed(2).replace('.', ',')}`;
-        }
-
-        function copyWhatsAppMessage() {
-            let totalPeople = participantsData.reduce((acc, curr) => acc + 1 + curr.companions, 0);
-            let msg = `🚤 *PASSEIO DE ESCUNA* 🚤\n📅 Sábado, 12/12/2026\n👥 *Confirmados:* ${totalPeople}/20\n\n📋 *Lista:* \n`;
-            participantsData.forEach(p => { msg += `- ${p.name} (+${p.companions} acomp.)\n`; });
-            msg += `\n💰 *Valor por pessoa (c/ desconto):* R$ ` + document.getElementById("price-per-person").innerText + `\n`;
-            msg += `🔖 *Sinal (50% até 25/11):* R$ ` + (parseFloat(document.getElementById("price-per-person").innerText.replace('R$ ', '').replace(',', '.')) / 2).toFixed(2).replace('.', ',') + `\n`;
-            msg += `💳 *Pix:* 71 991047114\n\nFavor confirmar presença!`;
-            navigator.clipboard.writeText(msg).then(() => alert("Resumo copiado para o WhatsApp com sucesso!"));
-        }
-
-        fetchParticipants();
-    </script>
+(async()=>{
+  try{const res=await fetch('/api/rateio');if(res.ok){const d=await res.json();if(d&&d.pessoas&&d.itens)publicado={...clone(PADRAO),...d};}}catch(e){}
+  S=clone(publicado);
+  try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.base===JSON.stringify(publicado))S=l.S;}catch(e){}
+  renderEditor();render();
+})();
+</script>
 </body>
 </html>
