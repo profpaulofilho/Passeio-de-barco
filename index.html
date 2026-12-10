@@ -66,7 +66,7 @@ textarea{width:100%;height:220px;margin-top:8px}
   <div id="alertas"></div>
   <div class="card"><h2>Quanto cada adulto paga</h2><div class="vals" id="perfis"></div>
     <p class="muted">Crianças não entram no rateio de comida e bebida. Quem não come porco não paga porco. A cerveja é dividida só entre quem entrou nela.</p></div>
-  <div class="card"><h2>🚤 Barco: quem já quitou</h2><p class="muted">Marque quem pagou as duas parcelas. Criança não paga comida, mas é passageira e entra no barco.</p><div id="barcoPagos"></div></div>
+  <div class="card"><h2>🚤 Barco: quem já quitou</h2><p class="muted">Marque cada parcela de 50% já paga. Criança não paga comida, mas é passageira e entra no barco.</p><div id="barcoPagos"></div></div>
   <div class="card"><h2>Por família</h2><div id="familias"></div></div>
   <div class="card"><h2>Pagamento</h2><p>Pix (celular): <b>71 991047114</b></p>
     <div class="row"><button class="btn" id="copiar">Copiar resumo para o WhatsApp</button><button class="btn ghost" id="copiarPix">Copiar chave Pix</button></div>
@@ -113,7 +113,7 @@ textarea{width:100%;height:220px;margin-top:8px}
       <div><label><input type="checkbox" id="tKid"> criança</label> &nbsp; <label><input type="checkbox" id="tPorco" checked> come porco</label> &nbsp; <label><input type="checkbox" id="tCerv"> cerveja</label></div>
       <button class="btn alt" id="trocar">Confirmar troca</button>
     </div>
-    <p class="muted">A marcação de barco quitado fica com a vaga. Se quem entra for pagar uma vaga já quitada, o reembolso é entre os dois.</p>
+    <p class="muted">As parcelas marcadas ficam com a vaga. Se quem entra for pagar uma vaga já quitada, o reembolso é entre os dois.</p>
     <div id="trocas" class="muted"></div></div>
   <div class="card"><h2>Barco</h2><div class="row">
     <label>Valor <input type="number" id="barco" step="0.01" style="width:110px"></label>
@@ -127,7 +127,7 @@ textarea{width:100%;height:220px;margin-top:8px}
 </section>
 </main>
 <script>
-const P=(id,fam,nome,o={})=>({id,fam,nome,crianca:false,porco:true,cerveja:false,vaga:false,barcoPago:false,...o});
+const P=(id,fam,nome,o={})=>({id,fam,nome,crianca:false,porco:true,cerveja:false,vaga:false,p1:false,p2:false,...o});
 const PADRAO={
   barco:1800,desc:300,kids:4,kidsBarco:true,pagos:{},trocas:[],
   pessoas:[
@@ -155,6 +155,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const GRUPOS={geral:'todos',porco:'porco',cerveja:'cerveja'};
 let publicado=clone(PADRAO),S=clone(PADRAO);
 
+const parcelas=p=>(p.p1?.5:0)+(p.p2?.5:0);   // fração do barco já paga
 function calcular(){
   const total={geral:0,porco:0,cerveja:0};
   S.itens.forEach(i=>total[i.grupo]+=+i.valor||0);
@@ -175,8 +176,8 @@ function calcular(){
     const m=S.pessoas.filter(p=>p.fam===f);
     const c=m.reduce((a,p)=>a+comida(p),0),b=m.reduce((a,p)=>a+barcoDe(p),0);
     const adiantou=S.itens.filter(i=>i.pagador===f).reduce((a,i)=>a+(+i.valor||0),0);
-    const pago=m.reduce((a,p)=>a+(p.barcoPago?barcoDe(p):0),0);
-    return {f,m,comida:c,barco:b,pago,quitado:m.length>0&&m.every(p=>p.barcoPago),adiantou,saldo:c+b-pago-adiantou};
+    const pago=m.reduce((a,p)=>a+barcoDe(p)*parcelas(p),0);
+    return {f,m,comida:c,barco:b,pago,p1:m.length>0&&m.every(p=>p.p1),p2:m.length>0&&m.every(p=>p.p2),quitado:m.length>0&&m.every(p=>p.p1&&p.p2),adiantou,saldo:c+b-pago-adiantou};
   });
   return {total,cota,barco,nAd,nPorco,nCerv,kids,faltam,fams,comida,barcoDe};
 }
@@ -196,18 +197,19 @@ function render(){
     +`<div class="val"><span>Barco, por pessoa</span><b>${brl(r.barco)}</b><span>cobrado à parte do churrasco</span></div>`;
 
   const comGente=r.fams.filter(x=>x.m.length),vQ=r.fams.reduce((a,x)=>a+x.pago,0),vT=r.fams.reduce((a,x)=>a+x.barco,0);
-  const nPass=S.pessoas.filter(p=>!p.vaga).length,nQ=S.pessoas.filter(p=>p.barcoPago&&!p.vaga).length;
-  $('barcoPagos').innerHTML=`<table>${comGente.map(x=>`<tr><td><label><input type="checkbox" data-barco="${esc(x.f)}" ${x.quitado?'checked':''}> ${esc(x.f)} <span class="muted">(${x.m.length} ${x.m.length>1?'vagas':'vaga'}${!x.quitado&&x.pago?', quitado em parte':''})</span></label></td><td class="n">${r.faltam&&!S.kidsBarco?'—':brl(x.barco)}</td></tr>`).join('')}
-    <tr><th>Quitado: ${nQ} de ${nPass} passageiros</th><th class="n">${brl(vQ)}</th></tr><tr><td>Falta receber</td><td class="n">${brl(vT-vQ)}</td></tr></table>`;
+  const gente=S.pessoas.filter(p=>!p.vaga),nQ=gente.filter(p=>p.p1&&p.p2).length;
+  const caixa=(x,k,n)=>`<td style="text-align:center"><input type="checkbox" style="width:22px;height:22px" data-barco="${esc(x.f)}" data-parc="${k}" ${x[k]?'checked':''} aria-label="${n} parcela de ${esc(x.f)}"></td>`;
+  $('barcoPagos').innerHTML=`<table><tr><th>Família</th><th style="text-align:center">1ª 50%</th><th style="text-align:center">2ª 50%</th><th class="n">Falta</th></tr>${comGente.map(x=>`<tr><td>${esc(x.f)} <span class="muted">(${x.m.length})</span><br><span class="muted">${brl(x.barco)}</span></td>${caixa(x,'p1','1ª')}${caixa(x,'p2','2ª')}<td class="n">${x.barco-x.pago<.005?'✅':brl(x.barco-x.pago)}</td></tr>`).join('')}</table>
+    <p><b>Recebido: ${brl(vQ)}</b> de ${brl(vT)} · Falta ${brl(vT-vQ)}<br><span class="muted">${nQ} de ${gente.length} passageiros com o barco quitado</span></p>`;
   const abertas=[...document.querySelectorAll('details.fam[open]')].map(d=>d.dataset.f);
   $('familias').innerHTML=r.faltam?'<p class="muted">Marque as crianças na aba Editar para liberar os totais por família.</p>':r.fams.map(x=>`
     <details class="fam ${S.pagos[x.f]?'pago':''}" data-f="${esc(x.f)}" ${abertas.includes(x.f)?'open':''}>
     <summary><span>${S.pagos[x.f]?'✅ ':''}${esc(x.f)} <span class="muted">(${x.m.length})</span></span><span>${x.saldo<-.005?'a receber '+brl(-x.saldo):brl(x.saldo)}</span></summary>
-    <div class="in"><table>${x.m.map(q=>`<tr><td>${esc(q.nome)} ${q.crianca?'<span class="tag">criança</span>':''}${!q.porco?'<span class="tag porco">sem porco</span>':''}${q.cerveja?'<span class="tag cerveja">cerveja</span>':''}</td><td class="n">${brl(r.comida(q)+(q.barcoPago?0:r.barcoDe(q)))}</td></tr>`).join('')}
-    <tr><td>Barco${x.quitado?' (quitado ✅)':''}</td><td class="n">${brl(x.barco-x.pago)}</td></tr><tr><td>Comida e bebida</td><td class="n">${brl(x.comida)}</td></tr>
+    <div class="in"><table>${x.m.map(q=>`<tr><td>${esc(q.nome)} ${q.crianca?'<span class="tag">criança</span>':''}${!q.porco?'<span class="tag porco">sem porco</span>':''}${q.cerveja?'<span class="tag cerveja">cerveja</span>':''}</td><td class="n">${brl(r.comida(q)+r.barcoDe(q)*(1-parcelas(q)))}</td></tr>`).join('')}
+    <tr><td>Barco${x.quitado?' (quitado ✅)':x.pago?' (falta parte)':''}</td><td class="n">${brl(x.barco-x.pago)}</td></tr><tr><td>Comida e bebida</td><td class="n">${brl(x.comida)}</td></tr>
     ${x.adiantou?`<tr><td>Já adiantou em compras</td><td class="n">− ${brl(x.adiantou)}</td></tr>`:''}</table>
     <p><label><input type="checkbox" data-pago="${esc(x.f)}" ${S.pagos[x.f]?'checked':''}> Churrasco acertado</label></p></div></details>`).join('')
-    +'<p class="muted">Sinal pago sozinho não é descontado: o barco só sai do total quando quitado.</p>';
+    +'<p class="muted">Cada parcela de 50% marcada já sai do total.</p>';
 
   $('notas').innerHTML=`<table>${S.itens.filter(i=>+i.valor).map(i=>`<tr><td>${esc(i.nome)} <span class="tag ${i.grupo}">${GRUPOS[i.grupo]}</span></td><td class="n">${brl(+i.valor)}</td></tr>`).join('')}
     <tr><th>Total</th><th class="n">${brl(r.total.geral+r.total.porco+r.total.cerveja)}</th></tr></table>
@@ -251,7 +253,7 @@ $('trocar').onclick=()=>{
   $('tNome').value='';renderEditor();mudou();
 };
 $('addItem').onclick=()=>{S.itens.push({nome:'Nova despesa',valor:0,grupo:'geral',pagador:''});renderEditor();mudou();};
-$('barcoPagos').addEventListener('change',e=>{const f=e.target.dataset.barco;if(f){S.pessoas.filter(p=>p.fam===f).forEach(p=>p.barcoPago=e.target.checked);mudou();}});
+$('barcoPagos').addEventListener('change',e=>{const {barco:f,parc:k}=e.target.dataset;if(f){S.pessoas.filter(p=>p.fam===f).forEach(p=>p[k]=e.target.checked);mudou();}});
 $('familias').addEventListener('change',e=>{const f=e.target.dataset.pago;if(f){S.pagos[f]=e.target.checked;mudou();}});
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
@@ -269,7 +271,9 @@ $('copiar').onclick=()=>{
   t+=c?`🍺 *Quem entrou na cerveja:* + ${brl(c)}\n`:`🍺 Cerveja: valor a confirmar\n`;
   t+=`👶 Crianças não pagam comida e bebida (pagam o barco)\n`;
   const q=r.fams.filter(x=>x.quitado).map(x=>x.f);
+  const m=r.fams.filter(x=>!x.quitado&&(x.p1||x.p2)).map(x=>x.f);
   if(q.length)t+=`⚓ *Barco quitado:* ${q.join(', ')}\n`;
+  if(m.length)t+=`🔖 *Barco com 50% pago:* ${m.join(', ')}\n`;
   if(!r.faltam){t+=`\n📋 *Por família (saldo a pagar):*\n`;r.fams.forEach(x=>t+=`${S.pagos[x.f]?'✅':'▫️'} ${x.f}: ${x.saldo<-.005?'a receber '+brl(-x.saldo):brl(x.saldo)}\n`);}
   t+=`\n💳 *Pix:* 71 991047114\n🔗 ${location.origin}${location.pathname}\n_Parcial: pode mudar com as compras que faltam._`;
   copiar(t,'Resumo copiado ✓');
@@ -283,10 +287,12 @@ $('salvar').onclick=async()=>{
 };
 $('restaurar').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=clone(publicado);renderEditor();render();};
 
+// dados salvos pela versão anterior tinham uma marca só (barcoPago): valem como as duas parcelas
+const migrar=d=>{d.pessoas.forEach(p=>{if('barcoPago' in p){if(p.barcoPago)p.p1=p.p2=true;delete p.barcoPago;}p.p1=!!p.p1;p.p2=!!p.p2;});return d;};
 (async()=>{
-  try{const res=await fetch('/api/rateio');if(res.ok){const d=await res.json();if(d&&d.pessoas&&d.itens)publicado={...clone(PADRAO),...d};}}catch(e){}
+  try{const res=await fetch('/api/rateio');if(res.ok){const d=await res.json();if(d&&d.pessoas&&d.itens)publicado=migrar({...clone(PADRAO),...d});}}catch(e){}
   S=clone(publicado);
-  try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.base===JSON.stringify(publicado))S=l.S;}catch(e){}
+  try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.base===JSON.stringify(publicado))S=migrar(l.S);}catch(e){}
   renderEditor();render();
 })();
 </script>
