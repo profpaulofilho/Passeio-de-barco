@@ -33,7 +33,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 details.fam{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
 details.fam summary{display:flex;justify-content:space-between;gap:8px;padding:12px;cursor:pointer;font-weight:700}
 details.fam .in{padding:0 12px 12px}
-.pago summary{opacity:.6}
+.fam{border-top:2px solid var(--line);margin-top:10px;padding-top:2px}.fam h3{margin:8px 0 2px}
 button.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--ok);color:#fff;font:700 14.5px system-ui,sans-serif;cursor:pointer}
 button.btn.alt{background:var(--deep)}
 button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -64,10 +64,10 @@ textarea{width:100%;height:220px;margin-top:8px}
 <main>
 <section id="t-rateio">
   <div id="alertas"></div>
-  <div class="card"><h2>Quanto cada adulto paga</h2><div class="vals" id="perfis"></div>
-    <p class="muted">Crianças não entram no rateio de comida e bebida. Quem não come porco não paga porco. A cerveja é dividida só entre quem entrou nela.</p></div>
-  <div class="card"><h2>🚤 Barco: quem já quitou</h2><p class="muted">Marque cada parcela de 50% já paga. Criança não paga comida, mas é passageira e entra no barco.</p><div id="barcoPagos"></div></div>
-  <div class="card"><h2>Por família</h2><div id="familias"></div></div>
+  <div class="card"><h2>🍖 Comida e bebida: quanto cada um paga</h2><div class="vals" id="perfis"></div>
+    <p class="muted"><b>Não inclui a escuna.</b> Crianças não pagam. Quem não come porco não paga porco. A cerveja é dividida só entre quem entrou nela.</p>
+    <div id="familias"></div></div>
+  <div class="card"><h2>🚤 Escuna (conta separada)</h2><p class="muted">Pago em duas parcelas de 50%. Marque cada parcela já paga. Criança não paga comida, mas é passageira e paga a escuna.</p><div id="barcoPagos"></div></div>
   <div class="card"><h2>Pagamento</h2><p>Pix (celular): <b>71 991047114</b></p>
     <div class="row"><button class="btn" id="copiar">Copiar resumo para o WhatsApp</button><button class="btn ghost" id="copiarPix">Copiar chave Pix</button></div>
     <p class="muted" id="toast"></p><textarea id="saida" hidden readonly></textarea></div>
@@ -177,7 +177,7 @@ function calcular(){
     const c=m.reduce((a,p)=>a+comida(p),0),b=m.reduce((a,p)=>a+barcoDe(p),0);
     const adiantou=S.itens.filter(i=>i.pagador===f).reduce((a,i)=>a+(+i.valor||0),0);
     const pago=m.reduce((a,p)=>a+barcoDe(p)*parcelas(p),0);
-    return {f,m,comida:c,barco:b,pago,p1:m.length>0&&m.every(p=>p.p1),p2:m.length>0&&m.every(p=>p.p2),quitado:m.length>0&&m.every(p=>p.p1&&p.p2),adiantou,saldo:c+b-pago-adiantou};
+    return {f,m,comida:c,barco:b,pago,p1:m.length>0&&m.every(p=>p.p1),p2:m.length>0&&m.every(p=>p.p2),quitado:m.length>0&&m.every(p=>p.p1&&p.p2),adiantou,saldo:c-adiantou};
   });
   return {total,cota,barco,nAd,nPorco,nCerv,kids,faltam,fams,comida,barcoDe};
 }
@@ -190,26 +190,28 @@ function render(){
   if(S.itens.some(i=>!(+i.valor)&&i.grupo!=='cerveja'))al.push('💧 Água, refrigerante e cerveja 0% ainda sem valor: os totais vão subir um pouco.');
   $('alertas').innerHTML=al.map(a=>`<div class="alert">${a}</div>`).join('');
 
-  const g=r.cota.geral,p=r.cota.porco,c=r.cota.cerveja,mais=semCerveja?' + cerveja':'';
-  const perfis=[['Come de tudo',g+p,''],['Come de tudo + cerveja',g+p+c,mais]];
-  if(S.pessoas.some(x=>!x.porco&&!x.crianca))perfis.push(['Não come porco',g,'']);
-  $('perfis').innerHTML=perfis.map(([n,v,x])=>`<div class="val"><span>${n}</span><b>${brl(v)}</b><span>comida e bebida${x?' (falta somar a cerveja)':''}</span></div>`).join('')
-    +`<div class="val"><span>Barco, por pessoa</span><b>${brl(r.barco)}</b><span>cobrado à parte do churrasco</span></div>`;
+  const g=r.cota.geral,p=r.cota.porco,c=r.cota.cerveja;
+  const perfis=[['Come de tudo',g+p],['Come de tudo + cerveja',g+p+c]];
+  if(S.pessoas.some(x=>!x.porco&&!x.crianca&&!x.vaga))perfis.push(['Não come porco',g]);
+  $('perfis').innerHTML=perfis.map(([n,v])=>`<div class="val"><span>${n}</span><b>${brl(v)}</b><span>por adulto</span></div>`).join('');
 
-  const comGente=r.fams.filter(x=>x.m.length),vQ=r.fams.reduce((a,x)=>a+x.pago,0),vT=r.fams.reduce((a,x)=>a+x.barco,0);
-  const gente=S.pessoas.filter(p=>!p.vaga),nQ=gente.filter(p=>p.p1&&p.p2).length;
-  const caixa=(x,k,n)=>`<td style="text-align:center"><input type="checkbox" style="width:22px;height:22px" data-barco="${esc(x.f)}" data-parc="${k}" ${x[k]?'checked':''} aria-label="${n} parcela de ${esc(x.f)}"></td>`;
-  $('barcoPagos').innerHTML=`<table><tr><th>Família</th><th style="text-align:center">1ª 50%</th><th style="text-align:center">2ª 50%</th><th class="n">Falta</th></tr>${comGente.map(x=>`<tr><td>${esc(x.f)} <span class="muted">(${x.m.length})</span><br><span class="muted">${brl(x.barco)}</span></td>${caixa(x,'p1','1ª')}${caixa(x,'p2','2ª')}<td class="n">${x.barco-x.pago<.005?'✅':brl(x.barco-x.pago)}</td></tr>`).join('')}</table>
-    <p><b>Recebido: ${brl(vQ)}</b> de ${brl(vT)} · Falta ${brl(vT-vQ)}<br><span class="muted">${nQ} de ${gente.length} passageiros com o barco quitado</span></p>`;
-  const abertas=[...document.querySelectorAll('details.fam[open]')].map(d=>d.dataset.f);
-  $('familias').innerHTML=r.faltam?'<p class="muted">Marque as crianças na aba Editar para liberar os totais por família.</p>':r.fams.map(x=>`
-    <details class="fam ${S.pagos[x.f]?'pago':''}" data-f="${esc(x.f)}" ${abertas.includes(x.f)?'open':''}>
-    <summary><span>${S.pagos[x.f]?'✅ ':''}${esc(x.f)} <span class="muted">(${x.m.length})</span></span><span>${x.saldo<-.005?'a receber '+brl(-x.saldo):brl(x.saldo)}</span></summary>
-    <div class="in"><table>${x.m.map(q=>`<tr><td>${esc(q.nome)} ${q.crianca?'<span class="tag">criança</span>':''}${!q.porco?'<span class="tag porco">sem porco</span>':''}${q.cerveja?'<span class="tag cerveja">cerveja</span>':''}</td><td class="n">${brl(r.comida(q)+r.barcoDe(q)*(1-parcelas(q)))}</td></tr>`).join('')}
-    <tr><td>Barco${x.quitado?' (quitado ✅)':x.pago?' (falta parte)':''}</td><td class="n">${brl(x.barco-x.pago)}</td></tr><tr><td>Comida e bebida</td><td class="n">${brl(x.comida)}</td></tr>
-    ${x.adiantou?`<tr><td>Já adiantou em compras</td><td class="n">− ${brl(x.adiantou)}</td></tr>`:''}</table>
-    <p><label><input type="checkbox" data-pago="${esc(x.f)}" ${S.pagos[x.f]?'checked':''}> Churrasco acertado</label></p></div></details>`).join('')
-    +'<p class="muted">Cada parcela de 50% marcada já sai do total.</p>';
+  const valor=q=>q.vaga?'vaga aberta':q.crianca?'isento':brl(r.comida(q));
+  const tags=q=>`${q.crianca?' <span class="tag">criança</span>':''}${!q.porco?' <span class="tag porco">sem porco</span>':''}${q.cerveja?' <span class="tag cerveja">cerveja</span>':''}`;
+  const comGente=r.fams.filter(x=>x.m.length);
+  $('familias').innerHTML=(r.faltam?'<div class="alert">Marque as crianças na aba Editar para ver o valor de cada pessoa.</div>':comGente.concat(r.fams.filter(x=>!x.m.length)).map(x=>`
+    <div class="fam ${S.pagos[x.f]?'pago':''}"><h3>${S.pagos[x.f]?'✅ ':''}Família ${esc(x.f)}</h3><table>
+    ${x.m.map(q=>`<tr><td>${esc(q.nome)}${tags(q)}</td><td class="n">${valor(q)}</td></tr>`).join('')}
+    <tr><th>Comida da família</th><th class="n">${brl(x.comida)}</th></tr>
+    ${x.adiantou?`<tr><td>Já adiantou em compras</td><td class="n">− ${brl(x.adiantou)}</td></tr><tr><th>${x.saldo<-.005?'A receber':'A pagar'}</th><th class="n">${brl(Math.abs(x.saldo))}</th></tr>`:''}</table>
+    <label class="muted"><input type="checkbox" data-pago="${esc(x.f)}" ${S.pagos[x.f]?'checked':''}> Comida acertada</label></div>`).join(''));
+
+  const meia=x=>x.barco/2, soma=k=>r.fams.reduce((a,x)=>a+x.m.filter(q=>q[k]).reduce((t,q)=>t+r.barcoDe(q)/2,0),0);
+  const v1=soma('p1'),v2=soma('p2'),vT=r.fams.reduce((a,x)=>a+x.barco,0);
+  const caixa=(x,k,n)=>`<td style="text-align:center"><label><input type="checkbox" style="width:22px;height:22px" data-barco="${esc(x.f)}" data-parc="${k}" ${x[k]?'checked':''} aria-label="${n} parcela de ${esc(x.f)}"><br><span class="muted">${brl(meia(x))}</span></label></td>`;
+  $('barcoPagos').innerHTML=`<p><b>${brl(r.barco)} por pessoa</b> = 2 × ${brl(r.barco/2)}</p><table><tr><th>Família</th><th style="text-align:center">1ª 50%</th><th style="text-align:center">2ª 50%</th><th class="n">Falta</th></tr>
+    ${comGente.map(x=>`<tr><td>${esc(x.f)} <span class="muted">(${x.m.length})</span><br><span class="muted">total ${brl(x.barco)}</span></td>${caixa(x,'p1','1ª')}${caixa(x,'p2','2ª')}<td class="n">${x.barco-x.pago<.005?'✅ quitado':brl(x.barco-x.pago)}</td></tr>`).join('')}
+    <tr><th>Totais</th><th style="text-align:center">${brl(v1)}</th><th style="text-align:center">${brl(v2)}</th><th class="n">${brl(vT-v1-v2)}</th></tr></table>
+    <p><b>Recebido da escuna: ${brl(v1+v2)}</b> de ${brl(vT)}</p>`;
 
   $('notas').innerHTML=`<table>${S.itens.filter(i=>+i.valor).map(i=>`<tr><td>${esc(i.nome)} <span class="tag ${i.grupo}">${GRUPOS[i.grupo]}</span></td><td class="n">${brl(+i.valor)}</td></tr>`).join('')}
     <tr><th>Total</th><th class="n">${brl(r.total.geral+r.total.porco+r.total.cerveja)}</th></tr></table>
@@ -265,16 +267,17 @@ async function copiar(txt,msg){
 }
 $('copiarPix').onclick=()=>copiar('71991047114','Chave copiada ✓');
 $('copiar').onclick=()=>{
-  const r=calcular(),g=r.cota.geral,p=r.cota.porco,c=r.cota.cerveja;
-  let t=`🚤 *PASSEIO DE ESCUNA - 12/12* 🌊\n⏰ Saída da Ribeira às 08h\n\n💰 *Barco:* ${brl(r.barco)} por pessoa\n🥩 *Churrasco e bebidas, por adulto:* ${brl(g+p)}\n`;
-  if(S.pessoas.some(x=>!x.porco&&!x.crianca))t+=`🚫🐷 *Sem porco:* ${brl(g)}\n`;
-  t+=c?`🍺 *Quem entrou na cerveja:* + ${brl(c)}\n`:`🍺 Cerveja: valor a confirmar\n`;
-  t+=`👶 Crianças não pagam comida e bebida (pagam o barco)\n`;
-  const q=r.fams.filter(x=>x.quitado).map(x=>x.f);
-  const m=r.fams.filter(x=>!x.quitado&&(x.p1||x.p2)).map(x=>x.f);
-  if(q.length)t+=`⚓ *Barco quitado:* ${q.join(', ')}\n`;
-  if(m.length)t+=`🔖 *Barco com 50% pago:* ${m.join(', ')}\n`;
-  if(!r.faltam){t+=`\n📋 *Por família (saldo a pagar):*\n`;r.fams.forEach(x=>t+=`${S.pagos[x.f]?'✅':'▫️'} ${x.f}: ${x.saldo<-.005?'a receber '+brl(-x.saldo):brl(x.saldo)}\n`);}
+  const r=calcular();
+  let t=`🚤 *PASSEIO DE ESCUNA - 12/12* 🌊\n⏰ Saída da Ribeira às 08h\n\n🍖 *COMIDA E BEBIDA* (sem a escuna)\n`;
+  if(r.faltam){t+=`Adulto: ${brl(r.cota.geral+r.cota.porco)} · com cerveja: ${brl(r.cota.geral+r.cota.porco+r.cota.cerveja)}\n`;}
+  else r.fams.filter(x=>x.m.length).forEach(x=>{
+    t+=`\n${S.pagos[x.f]?'✅':'▫️'} *Família ${x.f}*\n`;
+    x.m.forEach(q=>t+=`   ${q.nome}: ${q.vaga?'vaga aberta':q.crianca?'isento (criança)':brl(r.comida(q))}\n`);
+    if(x.adiantou)t+=`   Adiantou ${brl(x.adiantou)} → ${x.saldo<-.005?'a receber':'a pagar'} ${brl(Math.abs(x.saldo))}\n`;
+    else if(x.m.length>1)t+=`   Total: ${brl(x.comida)}\n`;
+  });
+  t+=`\n🚤 *ESCUNA* (conta separada): ${brl(r.barco)} por pessoa, 2 parcelas de ${brl(r.barco/2)}\n`;
+  r.fams.filter(x=>x.m.length).forEach(x=>t+=`${x.quitado?'✅':'▫️'} ${x.f}: pago ${brl(x.pago)} · falta ${brl(x.barco-x.pago)}\n`);
   t+=`\n💳 *Pix:* 71 991047114\n🔗 ${location.origin}${location.pathname}\n_Parcial: pode mudar com as compras que faltam._`;
   copiar(t,'Resumo copiado ✓');
 };
